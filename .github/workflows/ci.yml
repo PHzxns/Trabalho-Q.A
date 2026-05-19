@@ -1,0 +1,36 @@
+name: Java CI with Maven and Testcontainers
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: 'maven'
+
+    - name: Verify Docker Status
+      run: |
+        docker info
+        docker version
+
+    - name: Build with Maven and Run Tests (Testcontainers)
+      run: ./mvnw clean verify
+
+    - name: Upload JaCoCo Test Coverage Report
+      uses: actions/upload-artifact@v4
+      with:
+        name: jacoco-report
+        path: target/site/jacoco/

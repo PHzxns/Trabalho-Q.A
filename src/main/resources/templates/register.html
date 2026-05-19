@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, var(--bg-color));
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .register-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(99, 102, 241, 0.15);
+        }
+
+        .brand-logo {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            font-size: 2.2rem;
+            letter-spacing: -1px;
+        }
+
+        .form-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 10px;
+            padding: 12px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+            color: var(--text-primary);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .invalid-feedback {
+            font-size: 0.825rem;
+            font-weight: 500;
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-card">
+        <div class="text-center mb-4">
+            <h1 class="brand-logo mb-2"><i class="bi bi-person-plus-fill me-2"></i>Criar Conta</h1>
+            <p class="text-secondary">Cadastre-se para começar a organizar sua rotina.</p>
+        </div>
+
+        <form th:action="@{/register}" th:object="${usuario}" method="post">
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome Completo</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-secondary" style="border-color: var(--border-color); border-radius: 10px 0 0 10px;">
+                        <i class="bi bi-person"></i>
+                    </span>
+                    <input type="text" th:field="*{nome}" class="form-control border-start-0" id="nome" placeholder="Digite seu nome completo" th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid' : ''" style="border-radius: 0 10px 10px 0;">
+                    <div class="invalid-feedback w-100" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro de validação</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Endereço de E-mail</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-secondary" style="border-color: var(--border-color); border-radius: 10px 0 0 10px;">
+                        <i class="bi bi-envelope"></i>
+                    </span>
+                    <input type="email" th:field="*{email}" class="form-control border-start-0" id="email" placeholder="nome@exemplo.com" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" style="border-radius: 0 10px 10px 0;">
+                    <div class="invalid-feedback w-100" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erro de validação</div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label">Senha</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-secondary" style="border-color: var(--border-color); border-radius: 10px 0 0 10px;">
+                        <i class="bi bi-lock"></i>
+                    </span>
+                    <input type="password" th:field="*{senha}" class="form-control border-start-0" id="password" placeholder="Mínimo 6 caracteres" th:classappend="${#fields.hasErrors('senha')} ? 'is-invalid' : ''" style="border-radius: 0 10px 10px 0;">
+                    <div class="invalid-feedback w-100" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}">Erro de validação</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-gradient w-100 mb-3">Registrar-se</button>
+        </form>
+
+        <div class="text-center">
+            <p class="text-secondary small mb-0">Já tem uma conta? 
+                <a th:href="@{/login}" class="text-decoration-none" style="color: var(--accent-primary); font-weight: 500;">Faça login</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

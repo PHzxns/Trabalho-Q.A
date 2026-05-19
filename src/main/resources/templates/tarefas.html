@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Tarefas - TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, var(--bg-color));
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .navbar-custom {
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-logo {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .task-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.12);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .task-completed {
+            opacity: 0.65;
+        }
+
+        .task-completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .badge-priority-baixa {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .badge-priority-media {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge-priority-alta {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .badge-status-pendente {
+            background-color: rgba(148, 163, 184, 0.15);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .badge-status-em_andamento {
+            background-color: rgba(6, 182, 212, 0.15);
+            color: #06b6d4;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        .badge-status-conclui-da {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-status-concluida {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-action {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 6px 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            background-color: rgba(99, 102, 241, 0.15);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .filter-btn {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+
+        .tag-pill {
+            background-color: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            display: inline-block;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom navbar-dark py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/tarefas}">
+                <h3 class="brand-logo mb-0 me-2"><i class="bi bi-check2-square"></i> TaskFlow</h3>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <div class="d-flex align-items-center">
+                    <span class="text-secondary me-3 small"><i class="bi bi-person-circle me-1"></i> <span th:text="${usuarioEmail}">usuario@email.com</span></span>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger btn-sm border-0"><i class="bi bi-box-arrow-right"></i> Sair</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        
+        <!-- Header -->
+        <div class="row align-items-center mb-5">
+            <div class="col-md-6 col-12 text-center text-md-start mb-3 mb-md-0">
+                <h1 class="fw-bold">Suas Tarefas</h1>
+                <p class="text-secondary mb-0">Organize suas demandas diárias sem esforço.</p>
+            </div>
+            <div class="col-md-6 col-12 text-center text-md-end">
+                <a th:href="@{/tarefas/nova}" class="btn btn-gradient"><i class="bi bi-plus-lg me-2"></i>Nova Tarefa</a>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="mb-4">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-secondary small fw-semibold me-2"><i class="bi bi-funnel"></i> Filtrar Status:</span>
+                <a th:href="@{/tarefas}" class="filter-btn" th:classappend="${statusFiltro == null && prioridadeFiltro == null} ? 'active' : ''">Todas</a>
+                
+                <th:block th:each="opt : ${statusOptions}">
+                    <a th:href="@{/tarefas(status=${opt})}" 
+                       class="filter-btn" 
+                       th:classappend="${statusFiltro == opt} ? 'active' : ''"
+                       th:text="${#strings.capitalize(#strings.toLowerCase(opt.name().replace('_', ' ')))}">Status</a>
+                </th:block>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+                <span class="text-secondary small fw-semibold me-2"><i class="bi bi-exclamation-circle"></i> Filtrar Prioridade:</span>
+                <th:block th:each="opt : ${prioridadeOptions}">
+                    <a th:href="@{/tarefas(prioridade=${opt})}" 
+                       class="filter-btn" 
+                       th:classappend="${prioridadeFiltro == opt} ? 'active' : ''"
+                       th:text="${#strings.capitalize(#strings.toLowerCase(opt.name()))}">Prioridade</a>
+                </th:block>
+            </div>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${param.error}">Erro desconhecido</span>
+        </div>
+
+        <!-- Task List Grid -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
+            <!-- Empty State -->
+            <div class="col-12 text-center py-5" th:if="${#lists.isEmpty(tarefas)}">
+                <div class="py-5" style="background: var(--card-bg); border-radius: 20px; border: 1px dashed var(--border-color);">
+                    <i class="bi bi-inbox text-secondary" style="font-size: 4rem;"></i>
+                    <h4 class="mt-3 fw-semibold">Nenhuma tarefa encontrada</h4>
+                    <p class="text-secondary">Crie uma nova tarefa para preencher sua listagem!</p>
+                </div>
+            </div>
+
+            <!-- Task Card Loop -->
+            <div class="col" th:each="t : ${tarefas}">
+                <div class="card h-100 task-card" th:classappend="${t.status == T(com.pedro.todo.model.StatusTarefa).CONCLUIDA} ? 'task-completed' : ''">
+                    <div class="card-body d-flex flex-column p-4">
+                        
+                        <!-- Header of Card -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge rounded-pill fw-semibold" 
+                                  th:classappend="'badge-status-' + ${#strings.toLowerCase(t.status.name())}"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(t.status.name().replace('_', ' ')))}">Status</span>
+                            
+                            <span class="badge rounded-pill fw-semibold" 
+                                  th:classappend="'badge-priority-' + ${#strings.toLowerCase(t.prioridade.name())}"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(t.prioridade.name()))}">Prioridade</span>
+                        </div>
+
+                        <!-- Title and Description -->
+                        <h4 class="card-title fw-bold mb-2 task-title" th:text="${t.titulo}">Título da Tarefa</h4>
+                        <p class="card-text text-secondary mb-4 flex-grow-1" th:text="${t.descricao}">Descrição...</p>
+
+                        <!-- Tags and Date -->
+                        <div class="mb-3" th:if="${t.tags != null && !#lists.isEmpty(t.tags)}">
+                            <span class="tag-pill" th:each="tag : ${t.tags}" th:text="${tag}">tag</span>
+                        </div>
+
+                        <div class="d-flex align-items-center text-secondary small mb-4">
+                            <i class="bi bi-calendar3 me-2"></i>
+                            <span>Limite: <span th:text="${t.dataLimite != null} ? ${#temporals.format(t.dataLimite, 'dd/MM/yyyy')} : 'Sem prazo'">01/01/2026</span></span>
+                        </div>
+
+                        <!-- Actions Footer -->
+                        <div class="d-flex gap-2 mt-auto border-top pt-3" style="border-color: var(--border-color) !important;">
+                            <!-- Alterar Status Rápido -->
+                            <form th:action="@{/tarefas/alterar-status/{id}(id=${t.id})}" method="post" class="m-0 flex-grow-1">
+                                <input type="hidden" name="status" th:value="${t.status == T(com.pedro.todo.model.StatusTarefa).PENDENTE ? 'EM_ANDAMENTO' : (t.status == T(com.pedro.todo.model.StatusTarefa).EM_ANDAMENTO ? 'CONCLUIDA' : 'PENDENTE')}">
+                                <button type="submit" class="btn btn-action w-100 text-center">
+                                    <i class="bi" th:classappend="${t.status == T(com.pedro.todo.model.StatusTarefa).PENDENTE} ? 'bi-play-fill' : (${t.status == T(com.pedro.todo.model.StatusTarefa).EM_ANDAMENTO} ? 'bi-check-lg' : 'bi-arrow-counterclockwise')"></i>
+                                    <span th:text="${t.status == T(com.pedro.todo.model.StatusTarefa).PENDENTE ? ' Iniciar' : (t.status == T(com.pedro.todo.model.StatusTarefa).EM_ANDAMENTO ? ' Concluir' : ' Reabrir')}">Ação</span>
+                                </button>
+                            </form>
+
+                            <!-- Editar -->
+                            <a th:href="@{/tarefas/editar/{id}(id=${t.id})}" class="btn btn-action" title="Editar"><i class="bi bi-pencil-square"></i></a>
+
+                            <!-- Excluir -->
+                            <form th:action="@{/tarefas/deletar/{id}(id=${t.id})}" method="post" class="m-0" onsubmit="return confirm('Deseja realmente deletar esta tarefa?')">
+                                <button type="submit" class="btn btn-action text-danger" title="Excluir"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
